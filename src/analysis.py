@@ -183,15 +183,28 @@ class Analysis:
         plt.savefig(fig_path, dpi=300)
         plt.close()
         print(f"Figure saved at {fig_path}")
+        
+    def paired_diff(self, a: str, b: str) -> list:
+        """online accuracy of method a minus method b, run by run (same order and seed), in percent.
+        it prints the differences and returns them so they can be pooled over orders"""
+        seeds = [s for s in self.seeds if s in self.runs.get(a, {}) and s in self.runs.get(b, {})]
+        diffs = [(self.online_accuracy(self.runs[a][s])["all"] - self.online_accuracy(self.runs[b][s])["all"]) * 100 for s in seeds]
+        print(f"{self.order_tag} {a} - {b} per seed: {[round(d, 2) for d in diffs]}")
 
-def main(order_tag: str, seeds: list, frac: float) -> None:
+        return diffs
+
+def main(order_tag: str, seeds: list, frac: float) -> list:
     ana = Analysis(order_tag=order_tag, seeds=seeds, frac=frac)
     ana.zero_shot_table(tau=0.3)
     ana.main_table(["zero_shot", "unbounded", "fifo", "entropy", "oracle", "cmr", "true_labels"])
     ana.plot_online_accuracy(["zero_shot", "entropy", "cmr", "unbounded"], seed=seeds[0])
     ana.plot_cache_composition(["entropy", "oracle", "cmr"], seed=seeds[0])
 
+    return ana.paired_diff("cmr", "entropy")
+
 if __name__ == "__main__":
-    main("ACPR", [0, 1, 2], 0.5)
-    main("RPCA", [0, 1, 2], 0.5)
-    main("CRAP", [0, 1, 2], 0.5)
+    diffs = []
+    for order_tag in ["ACPR", "RPCA", "CRAP"]:
+        diffs += main(order_tag, [0, 1, 2], 0.5)
+    wins = sum(d > 0 for d in diffs)
+    print(f"cmr - entropy over {len(diffs)} runs: mean {np.mean(diffs):.2f}, std {np.std(diffs, ddof=1):.2f}, cmr wins {wins} of {len(diffs)}")

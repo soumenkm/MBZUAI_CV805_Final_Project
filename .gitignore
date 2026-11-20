@@ -21,5 +21,7 @@ __pycache__
 .vscode
 .env
 *temp.py
+*.txt
+*.pdf
 
 !README.md
