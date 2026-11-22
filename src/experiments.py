@@ -155,6 +155,11 @@ if __name__ == "__main__":
         {"name": "cmr", "eviction": "cmr", "slots": 3},
         # upper bound: every image enters the cache with its true label
         {"name": "true_labels", "eviction": "fifo", "slots": 3, "true_labels": True, "tau": 1.01},
+        # budget sweep. entropy_s2 is also the control for cmr, which has 2 cache slots per class at slots 3
+        {"name": "entropy_s2", "eviction": "entropy", "slots": 2},
+        {"name": "cmr_s2", "eviction": "cmr", "slots": 2},
+        {"name": "entropy_s5", "eviction": "entropy", "slots": 5},
+        {"name": "cmr_s5", "eviction": "cmr", "slots": 5},
     ]
     seeds = [0, 1, 2]
     main(["Art", "Clipart", "Product", "Real World"], seeds, 0.5, runs)

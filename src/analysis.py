@@ -196,15 +196,21 @@ class Analysis:
 def main(order_tag: str, seeds: list, frac: float) -> list:
     ana = Analysis(order_tag=order_tag, seeds=seeds, frac=frac)
     ana.zero_shot_table(tau=0.3)
-    ana.main_table(["zero_shot", "unbounded", "fifo", "entropy", "oracle", "cmr", "true_labels"])
+    ana.main_table(["zero_shot", "unbounded", "fifo", "entropy", "oracle", "cmr", "true_labels",
+                "entropy_s2", "cmr_s2", "entropy_s5", "cmr_s5"])
     ana.plot_online_accuracy(["zero_shot", "entropy", "cmr", "unbounded"], seed=seeds[0])
     ana.plot_cache_composition(["entropy", "oracle", "cmr"], seed=seeds[0])
 
-    return ana.paired_diff("cmr", "entropy")
+    # the last two pairs compare methods with the same number of cache slots per class
+    pairs = [("cmr", "entropy"), ("cmr_s2", "entropy_s2"), ("cmr_s5", "entropy_s5"),
+             ("cmr", "entropy_s2"), ("cmr_s5", "entropy")]
+
+    return {pair: ana.paired_diff(*pair) for pair in pairs}
 
 if __name__ == "__main__":
-    diffs = []
+    diffs = {}
     for order_tag in ["ACPR", "RPCA", "CRAP"]:
-        diffs += main(order_tag, [0, 1, 2], 0.5)
-    wins = sum(d > 0 for d in diffs)
-    print(f"cmr - entropy over {len(diffs)} runs: mean {np.mean(diffs):.2f}, std {np.std(diffs, ddof=1):.2f}, cmr wins {wins} of {len(diffs)}")
+        for pair, d in main(order_tag, [0, 1, 2], 0.5).items():
+            diffs.setdefault(pair, []).extend(d)
+    for (a, b), d in diffs.items():
+        print(f"{a} - {b} over {len(d)} runs: mean {np.mean(d):.2f}, std {np.std(d, ddof=1):.2f}, {a} wins {sum(x > 0 for x in d)} of {len(d)}")
