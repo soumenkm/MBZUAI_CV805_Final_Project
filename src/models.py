@@ -9,7 +9,7 @@ import math
 import random
 
 class CacheModel:
-    def __init__(self, eviction: str = "entropy", slots: int | None = 3, alpha: float = 2.0, beta: float = 5.0, tau: float = 0.3, seed: int = 0, true_labels: bool = False, anchor_frac: float = 0.25,) -> None:
+    def __init__(self, eviction: str = "entropy", slots: int | None = 3, alpha: float = 2.0, beta: float = 5.0, tau: float = 0.3, seed: int = 0, true_labels: bool = False, anchor_frac: float = 0.25, readout: str = "sum") -> None:
         if eviction not in ["fifo", "random", "entropy", "oracle", "cmr"]:
             raise ValueError(f"Unknown eviction rule: {eviction}")
 
@@ -32,6 +32,7 @@ class CacheModel:
         self.beta = beta
         self.tau = tau
         self.true_labels = true_labels
+        self.readout = readout
         self.rng = random.Random(seed)
 
         # anchors use part of the memory, so cmr gets fewer cache slots than the other methods.
@@ -101,7 +102,10 @@ class CacheModel:
         votes = torch.exp(-self.beta * (1 - feats @ self.image_feats[ids].T))
         onehot = F.one_hot(torch.tensor(labels, device=self.device), self.num_classes).float()
         # each vote is added to the class of its cached image
-        return self.alpha * votes @ onehot
+        logits = votes @ onehot
+        if self.readout == "mean":
+            logits = logits / onehot.sum(0).clamp_min(1)
+        return self.alpha * logits
 
     def predict(self, ids: list) -> torch.Tensor:
         """it predicts the class of the given images using zero-shot logits plus the cache votes"""

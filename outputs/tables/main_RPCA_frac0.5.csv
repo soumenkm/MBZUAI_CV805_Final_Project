@@ -1,6 +1,7 @@
 method,online_mean,online_std,clipart_mean,clipart_std,earlier_mean,earlier_std,forgetting_mean,forgetting_std,return_mean,return_std,memory_mean
 zero_shot,79.44,0.19,61.96,0.64,81.63,0.42,0.0,0.0,80.5,0.66,0.0
 unbounded,60.0,1.81,39.85,3.4,57.56,3.12,12.98,1.28,56.42,2.04,4455.0
+unbounded_mean,79.71,0.15,61.94,0.81,81.85,0.31,0.18,0.04,80.75,0.75,4455.0
 fifo,79.49,0.07,61.12,0.88,81.82,0.16,0.75,0.3,80.67,0.72,194.33
 entropy,79.61,0.27,61.83,0.86,81.75,0.37,0.47,0.1,80.83,0.8,194.33
 oracle,79.6,0.22,61.71,0.91,81.73,0.34,0.55,0.14,80.92,0.72,194.33

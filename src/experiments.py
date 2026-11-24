@@ -63,7 +63,7 @@ class Experiments:
         self._save_json(Path(self.cwd, "outputs/zero_shot_stats.json"), stats)
 
     def run(self, name: str, eviction: str | None, slots: int | None, true_labels: bool = False,
-               tau: float | None = None, log_every: int = 100) -> None:
+               tau: float | None = None, readout: str = "sum", log_every: int = 100) -> None:
         """it runs one method over the stream: it predicts each image first, then updates the cache.
         eviction None means zero-shot, the cache is never updated. the result is saved as a json file
         and the run is skipped if that file already exists. at the end of every segment it measures 
@@ -75,7 +75,7 @@ class Experiments:
             return
 
         model = CacheModel(eviction=eviction or "entropy", slots=slots, alpha=self.alpha, beta=self.beta,
-                           tau=tau, true_labels=true_labels, seed=self.seed)
+                           tau=tau, true_labels=true_labels, seed=self.seed, readout=readout)
         seg_ends = {seg["end"]: i for i, seg in enumerate(self.segments)}
         correct, events, heldout, composition = [], [], [], []
 
@@ -160,6 +160,7 @@ if __name__ == "__main__":
         {"name": "cmr_s2", "eviction": "cmr", "slots": 2},
         {"name": "entropy_s5", "eviction": "entropy", "slots": 5},
         {"name": "cmr_s5", "eviction": "cmr", "slots": 5},
+        {"name": "unbounded_mean", "eviction": "entropy", "slots": None, "readout": "mean"},
     ]
     seeds = [0, 1, 2]
     main(["Art", "Clipart", "Product", "Real World"], seeds, 0.5, runs)

@@ -196,9 +196,9 @@ class Analysis:
 def main(order_tag: str, seeds: list, frac: float) -> list:
     ana = Analysis(order_tag=order_tag, seeds=seeds, frac=frac)
     ana.zero_shot_table(tau=0.3)
-    ana.main_table(["zero_shot", "unbounded", "fifo", "entropy", "oracle", "cmr", "true_labels",
+    ana.main_table(["zero_shot", "unbounded", "unbounded_mean", "fifo", "entropy", "oracle", "cmr", "true_labels",
                 "entropy_s2", "cmr_s2", "entropy_s5", "cmr_s5"])
-    ana.plot_online_accuracy(["zero_shot", "entropy", "cmr", "unbounded"], seed=seeds[0])
+    ana.plot_online_accuracy(["zero_shot", "entropy", "cmr", "unbounded", "unbounded_mean"], seed=seeds[0])
     ana.plot_cache_composition(["entropy", "oracle", "cmr"], seed=seeds[0])
 
     # the last two pairs compare methods with the same number of cache slots per class
