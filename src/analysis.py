@@ -4,6 +4,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
 from config import domains
+from PIL import Image
 
 class Analysis:
     def __init__(self, order_tag: str, seeds: list, frac: float) -> None:
@@ -184,6 +185,30 @@ class Analysis:
         plt.close()
         print(f"Figure saved at {fig_path}")
         
+    def plot_domain_examples(self, classname: str = "Mug", index: int = 0) -> None:
+        """it shows one image of the same class from every domain, with the zero-shot accuracy of the domain below it"""
+        with open(Path(self.output_dir, "zero_shot_stats.json"), mode="r", encoding="utf-8") as f:
+            stats = json.load(f)
+
+        fig, axs = plt.subplots(1, len(domains), figsize=(3 * len(domains), 3.3))
+        for ax, domain in zip(axs, domains):
+            class_path = Path(self.cwd, "data/OfficeHomeDataset", domain, classname)
+            image_paths = sorted(p for p in class_path.iterdir() if p.suffix.lower() in [".jpg", ".jpeg", ".png"])
+            with Image.open(image_paths[index]) as image:
+                ax.imshow(image.convert("RGB").resize((224, 224)))
+            ax.text(0.5, -0.06, f"{domain}: {stats[domain]['zero_shot_acc'] * 100:.1f}%", transform=ax.transAxes,
+                    ha="center", va="top", fontsize=13)
+            ax.set_xticks([])
+            ax.set_yticks([])
+            for spine in ax.spines.values():
+                spine.set_color("#bfbfbf")
+        plt.subplots_adjust(wspace=0.05)
+
+        fig_path = Path(self.fig_dir, f"domain_examples_{classname}.png")
+        plt.savefig(fig_path, dpi=300, bbox_inches="tight", pad_inches=0.05)
+        plt.close()
+        print(f"Figure saved at {fig_path}")
+        
     def paired_diff(self, a: str, b: str) -> list:
         """online accuracy of method a minus method b, run by run (same order and seed), in percent.
         it prints the differences and returns them so they can be pooled over orders"""
@@ -200,6 +225,7 @@ def main(order_tag: str, seeds: list, frac: float) -> list:
                 "entropy_s2", "cmr_s2", "entropy_s5", "cmr_s5"])
     ana.plot_online_accuracy(["zero_shot", "entropy", "cmr", "unbounded", "unbounded_mean"], seed=seeds[0])
     ana.plot_cache_composition(["entropy", "oracle", "cmr"], seed=seeds[0])
+    ana.plot_domain_examples(classname="Mug", index=0)
 
     # the last two pairs compare methods with the same number of cache slots per class
     pairs = [("cmr", "entropy"), ("cmr_s2", "entropy_s2"), ("cmr_s5", "entropy_s5"),
@@ -214,3 +240,4 @@ if __name__ == "__main__":
             diffs.setdefault(pair, []).extend(d)
     for (a, b), d in diffs.items():
         print(f"{a} - {b} over {len(d)} runs: mean {np.mean(d):.2f}, std {np.std(d, ddof=1):.2f}, {a} wins {sum(x > 0 for x in d)} of {len(d)}")
+    
