@@ -25,3 +25,4 @@ __pycache__
 *.pdf
 
 !README.md
+!requirements.txt
